@@ -87,7 +87,7 @@ if (AppBuilds::input($__build)) foreach ([AppBuilds::INPUT_ENGINE, AppBuilds::IN
 if (AppBuilds::problems($__build)) foreach (AppBuilds::PROBLEMS_MODULES as $__m) $imports[$__m] = $R . ltrim($__m, '/');
 if (AppBuilds::nodes($__build)) $imports[AppBuilds::NODES_SCRIPT] = $R . ltrim(AppBuilds::NODES_SCRIPT, '/');
 if ($__wsCfg) { $imports['cc-workspace'] = $R . 'assets/js/app-workspace.js'; foreach ([...AppBuilds::WORKSPACE_MODULES, ...AppBuilds::WORKSPACE_BLOCK_MODULES] as $__m) if ($__m !== '/assets/js/app-launch.js' || is_file(__DIR__ . '/site/assets/js/app-launch.js') || $edition === null || $edition === 'dev') $imports[$__m] = $R . ltrim($__m, '/'); }
-$__site = 'https://getcadcraft.com';
+$__site = $__dev['site'] ?? 'https://app.projectanakin.com';
 // The edition's own facts for the apps and the shell (0.4 part 2 D.4): features that live only on getcadcraft.com are off.
 $__editionData = $edition === null ? null : [
     'edition' => 'browser', 'app' => $app['slug'], 'version' => $edition, 'site' => $__site,
@@ -165,7 +165,7 @@ ob_start();
 <?php else: ?>
   <title><?= e($app['name'] . ' ' . $edition) ?></title>
   <meta name="description" content="<?= e($app['short'] ?? '') ?>">
-  <meta name="generator" content="CadCraft browser edition">
+  <meta name="generator" content="Anakin Takeoff (ProjectAnakin)">
 <?php endif; ?>
   <link rel="icon" type="image/svg+xml" href="<?= $R ?>favicon.svg">
 <?php foreach (devshell_shell_css() as $__c): ?>
@@ -218,7 +218,10 @@ ob_start();
   <script src="<?= $R ?>assets/js/app-boot.js"></script>
 <?php endif; ?>
   <nav class="app-bar-links" aria-label="<?= e($app['name']) ?>">
-    <a href="<?= e($__site) ?>/apps/<?= e($app['slug']) ?>"<?= $edition !== null ? ' target="_blank" rel="noopener"' : '' ?>><?= Lang::e('shell.bar.about', ['app' => $app['name']]) ?></a>
+    <a href="<?= e($__site) ?>/workspace"<?= $edition !== null ? ' target="_blank" rel="noopener"' : '' ?>>ProjectAnakin Workspace</a>
+    <?php if ($edition !== null): ?>
+    <a href="./NOTICE" target="_blank" rel="noopener">Licenses</a>
+    <?php endif; ?>
   </nav>
   <button type="button" class="app-bar-btn app-bar-help" data-help-open aria-expanded="false" title="Help (F1)" hidden><i class="bi bi-question-circle" aria-hidden="true"></i><span class="app-bar-btn-label">Help</span></button>
 <?php if ($__offlineData !== null): ?>

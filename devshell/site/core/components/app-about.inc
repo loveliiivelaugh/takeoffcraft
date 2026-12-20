@@ -23,7 +23,8 @@ if (shot_mode()) $__ab_ver = shot_version();   // ?shot=1: the release number on
     <dt><?= Lang::e('shell.about.app') ?></dt><dd><?= e($app['name']) ?></dd>
     <dt><?= Lang::e('shell.about.edition') ?></dt><dd data-about-edition><?= Lang::e('shell.about.edition.web') ?></dd>
     <dt><?= Lang::e('shell.about.version') ?></dt><dd data-about-version><?= e($__ab_ver) ?></dd>
-    <dt><?= Lang::e('shell.about.home') ?></dt><dd><a href="/" data-about-site rel="noopener">getcadcraft.com</a></dd>
+    <dt><?= Lang::e('shell.about.home') ?></dt><dd><a href="/workspace" data-about-site rel="noopener">app.projectanakin.com</a></dd>
+    <dt>License</dt><dd>Apache-2.0 (based on TakeoffCraft)</dd>
   </dl>
   <h3 class="about-sub"><?= Lang::e('shell.about.report') ?></h3>
   <form class="about-form" data-about-form method="post" action="/api/contact" enctype="multipart/form-data" novalidate>
@@ -94,7 +95,7 @@ if (shot_mode()) $__ab_ver = shot_version();   // ?shot=1: the release number on
       <a href="/support" data-about-site target="_blank" rel="noopener"><?= Lang::e('shell.about.support') ?></a>
     </div>
   </form>
-  <p class="about-offline" data-about-offline hidden><?= Lang::e('shell.about.offline') ?> <a href="/support" data-about-site target="_blank" rel="noopener">getcadcraft.com/support</a></p>
+  <p class="about-offline" data-about-offline hidden><?= Lang::e('shell.about.offline') ?> <a href="/workspace" data-about-site target="_blank" rel="noopener">app.projectanakin.com</a></p>
   </div>
 </dialog>
 <?php unset($__ab_id, $__ab_ver); ?>
