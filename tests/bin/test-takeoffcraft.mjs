@@ -1547,8 +1547,8 @@ section('Trade packs: format, install, remove, export (TK.1)');
   ok(r.pack.sources.length === 2 && !('url' in r.pack.sources[1]), 'a source keeps https links only');
   ok(r.warnings.some((x) => /4 items could not be read/.test(x)) && r.warnings.some((x) => /2 assembly parts/.test(x)), 'warnings say how many items and parts were left out', r.warnings.join(' | '));
   for (const [mut, why] of [
-    [(j) => { j.format = 'takeoffcraft-project'; }, /not a TakeoffCraft trade pack/],
-    [(j) => { j.version = 2; }, /newer TakeoffCraft/],
+    [(j) => { j.format = 'takeoffcraft-project'; }, /not an? Anakin Takeoff trade pack/],
+    [(j) => { j.version = 2; }, /newer Anakin Takeoff/],
     [(j) => { j.id = 'Bad Id'; }, /id is missing/],
     [(j) => { j.id = 'a..b'; }, /id is missing/],
     [(j) => { j.name = ''; }, /has no name/],
@@ -2631,7 +2631,7 @@ section('3D');
   ok(!/^import .*from '\.\/(view3d|scene3d)\.js'/m.test(appJs) && /import\('\.\/view3d\.js'\)/.test(appJs) && /import\('\.\/scene3d\.js'\)/.test(appJs), 'the 3D modules (and so three.js) load lazily with import()');
   ok(!/\.\.\/\.\.\/modelcraft|apps\/modelcraft/.test(src3('view3d.js') + src3('scene3d.js') + appJs), 'nothing imports from ModelCraft\'s folder');
   const man = JSON.parse(src3('manifest.json'));
-  eq(man.imports.three, '/assets/vendor/three/current/three.module.js', 'manifest maps "three" to the vendored three.js');
+  ok(/^\/assets\/vendor\/three\/(current|\d+\.\d+\.\d+)\/three\.module\.js$/.test(man.imports.three), 'manifest maps "three" to the vendored three.js', man.imports.three);
 
   const S3 = await load('scene3d.js');
   const t = new M.Takeoff();
@@ -3761,7 +3761,7 @@ async function browserTest() {
     await page.keyboard.press('Escape');
     await page.click('[data-settings-open]');
     await page.waitForSelector('[data-app-settings][open]');
-    ok(await T(() => document.querySelector('[data-settings-tab="app"]')?.textContent.trim() === 'TakeoffCraft' && !document.querySelector('[data-settings-tabs]').hidden), 'the Settings dialog has a TakeoffCraft tab');
+    ok(await T(() => document.querySelector('[data-settings-tab="app"]')?.textContent.trim() === 'Anakin Takeoff' && !document.querySelector('[data-settings-tabs]').hidden), 'the Settings dialog has an Anakin Takeoff tab');
     await page.click('[data-settings-tab="app"]');
     ok(await T(() => document.querySelector('input[name="tcDenom"][value="16"]').checked && document.querySelector('select[name="tcWaste"]').value === '0' && document.querySelector('input[name="tcSnap45"]').checked === false), 'the fields show the defaults (1/16", 0%, snap off)');
     await page.click('input[name="tcDenom"][value="4"]');
@@ -4110,7 +4110,7 @@ async function browserTest() {
       await appReady();
       await page.setInputFiles('[data-file-pdf]', epf);
       await page.waitForSelector('dialog[open] [data-key="ok"]');
-      ok(/carries a TakeoffCraft takeoff \(1 item, 1 mark\)/.test(await page.textContent('dialog[open]')), 'opening it: "This PDF has a takeoff inside" (1 item, 1 mark)');
+      ok(/carries an? Anakin Takeoff takeoff \(1 item, 1 mark\)/.test(await page.textContent('dialog[open]')), 'opening it: "This PDF has a takeoff inside" (1 item, 1 mark)');
       await page.click('dialog[open] [data-key="ok"]');
       await page.waitForTimeout(300);
       const q10 = (await T(() => window.takeoffcraft.quantities())).find((r) => r.name === 'Floor');

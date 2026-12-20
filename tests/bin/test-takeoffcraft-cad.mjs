@@ -73,8 +73,12 @@ section('No second parser: the CAD modules are byte-identical copies');
 {
   const a = execFileSync('node', [path.join(ROOT, 'tools/dwg-test/writer-sync.mjs'), '--check', 'takeoffcraft'], { encoding: 'utf8' });
   ok(/all copies identical/.test(a), 'dwg/ is lib/dwg (tools/dwg-test/writer-sync.mjs --check takeoffcraft)', a.trim().split('\n').pop());
-  const b = execFileSync('node', [path.join(ROOT, 'tools/takeoffcraft-test/cad-sync.mjs'), '--check'], { encoding: 'utf8' });
-  ok(/all copies identical/.test(b), 'dxf-model.js, dxf-decode.js (CadCraft) and dwg-compile.js, dwg-dynamic.js (BimCraft) are copies', b.trim().split('\n').pop());
+  if (fs.existsSync(path.join(ROOT, 'public_html/assets/apps/cadcraft/dev/dxf-model.js'))) {
+    const b = execFileSync('node', [path.join(ROOT, 'tools/takeoffcraft-test/cad-sync.mjs'), '--check'], { encoding: 'utf8' });
+    ok(/all copies identical/.test(b), 'dxf-model.js, dxf-decode.js (CadCraft) and dwg-compile.js, dwg-dynamic.js (BimCraft) are copies', b.trim().split('\n').pop());
+  } else {
+    console.log('    (CadCraft is not in this tree: sibling cad-sync copy check skipped)');
+  }
   const imports = ['cadset.js', 'cadcount.js', 'cadmarks.js', 'cadcount-ui.js'].flatMap((f) => [...fs.readFileSync(path.join(APP, f), 'utf8').matchAll(/from '(\.\/[^']+)'/g)].map((m) => m[1]));
   ok(imports.every((i) => fs.existsSync(path.join(APP, i))), 'every import of the CAD modules resolves inside takeoffcraft/' + BUILD);
 }
@@ -432,7 +436,7 @@ section('Untrusted input: truncated, flipped, wrong, huge');
   msg = ''; try { await open(new TextEncoder().encode('%PDF-1.7\n' + 'x'.repeat(200))); } catch (e) { msg = e.message; }
   ok(/not a DWG or an ASCII DXF/.test(msg), 'a PDF given as a drawing is refused', msg);
   msg = ''; try { await open(good, { limits: { dwgBytes: 1000 } }); } catch (e) { msg = e.message; }
-  ok(/MB, more than TakeoffCraft opens as a drawing/.test(msg), 'the size cap refuses a file over it, with the size', msg);
+  ok(/MB, more than Anakin Takeoff opens as a drawing/.test(msg), 'the size cap refuses a file over it, with the size', msg);
   msg = ''; try { await Set_.openCad(good, 'x.dwg', { hash: 'a'.repeat(64), readers: { dwg: async () => { throw new Error('boom'); }, dxf: readers.dxf } }); } catch (e) { msg = e.message; }
   ok(/could not be read as a drawing \(boom\)/.test(msg), 'a reader that throws becomes a message', msg);
   msg = ''; try { await Set_.openCad(good, 'x.dwg', { hash: 'a'.repeat(64), readers: { dwg: async () => ({ nope: 1 }), dxf: readers.dxf } }); } catch (e) { msg = e.message; }

@@ -1,0 +1,78 @@
+name: Build Browser Edition
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Edition version label (e.g. 0.15.1)"
+        required: false
+        default: "0.15.1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-edition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PHP CLI (8.1+)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq php-cli
+      - name: Cache vendored libraries
+        uses: actions/cache@v4
+        with:
+          path: devshell/vendor
+          key: vendor-${{ hashFiles('devshell/vendor.json') }}
+      - name: Hydrate bootstrap-icons 1.13.2 (MIT) into devshell/site
+        run: |
+          if [ ! -d devshell/site/assets/vendor/bootstrap-icons/current ]; then
+            mkdir -p /tmp/bi devshell/site/assets/vendor/bootstrap-icons/current
+            npm pack bootstrap-icons@1.13.2 --pack-destination /tmp/bi >/dev/null
+            tar -xzf /tmp/bi/bootstrap-icons-1.13.2.tgz -C /tmp/bi
+            cp /tmp/bi/package/font/bootstrap-icons.min.css devshell/site/assets/vendor/bootstrap-icons/current/
+            cp -r /tmp/bi/package/font/fonts devshell/site/assets/vendor/bootstrap-icons/current/
+          fi
+      - name: Build static browser edition
+        env:
+          VER: ${{ inputs.release_version || '0.15.1' }}
+        run: |
+          node devshell/edition.mjs --version "$VER"
+          ED="dist/takeoffcraft-browser-edition-v${VER}"
+          test -f "$ED/index.html"
+          test -f "$ED/favicon.svg"
+          test -f "$ED/LICENSE"
+          test -f "$ED/NOTICE"
+          test -f "$ED/THIRD_PARTY.md"
+          grep -q "Anakin Takeoff" "$ED/index.html"
+          ! grep -q "<title>TakeoffCraft" "$ED/index.html"
+          echo "EDITION_DIR=$ED" >> "$GITHUB_ENV"
+          echo "EDITION_VER=$VER" >> "$GITHUB_ENV"
+      - name: Upload built browser edition artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anakin-takeoff-edition
+          path: ${{ env.EDITION_DIR }}
+          retention-days: 14
+      - name: Optional sync to Cloudflare R2 (when R2 secrets are configured)
+        if: ${{ github.ref == 'refs/heads/main' && vars.R2_BUCKET != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          aws s3 sync "$EDITION_DIR" "s3://${R2_BUCKET}/releases/v${EDITION_VER}/" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --only-show-errors

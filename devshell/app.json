@@ -3,7 +3,7 @@
     "version": 1,
     "app": {
         "slug": "takeoffcraft",
-        "name": "TakeoffCraft",
+        "name": "Anakin Takeoff",
         "layer": "ochre",
         "role": "Quantity takeoff & estimating",
         "tagline": "Measure the drawings. Count the work. Price the job.",
@@ -30,6 +30,7 @@
         "wasmoon": "1.16.0"
     },
     "origin": "https://getcadcraft.com",
+    "site": "https://app.projectanakin.com",
     "packed": {
         "at": "2026-12-17T23:51:51Z",
         "build": "0.15.1"
