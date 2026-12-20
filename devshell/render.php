@@ -129,7 +129,7 @@ function devshell_shell_js(array $panels, bool $offline): array
     $out[] = $R . 'assets/js/app-palette.js';   // FX.43: the command palette, in every build of the site's page
     // 0.12: the site's app-shell.inc loads these in every build (not dev-only); the desktop and browser editions rendered here missed them, so the app had
     // no Bootstrap tooltips, no About (its Help link did nothing), no tour, and its start card had no small buttons, no close x and no "Don't show this again". Same order as app-shell.inc.
-    foreach (['app-about', 'app-newhere', 'app-popfit', 'app-white-label', 'app-tooltips', 'app-start-tip', 'app-tabs-scroll', 'app-doc-title'] as $__j) $out[] = $R . 'assets/js/' . $__j . '.js';
+    foreach (['app-about', 'app-newhere', 'app-popfit', 'app-white-label', 'app-tooltips', 'app-start-tip', 'app-tabs-scroll', 'app-doc-title', 'anakin-cloud-bridge'] as $__j) $out[] = $R . 'assets/js/' . $__j . '.js';
     // About's picture with a report, as app-shell.inc (dev, and releases from 0.13).
     if (devshell_from($edition ?? 'dev', '0.13')) $out[] = $R . 'assets/js/app-about-capture.js';
     return $out;

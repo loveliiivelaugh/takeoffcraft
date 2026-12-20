@@ -537,7 +537,7 @@
  * suffix), and the "| CadCraft" suffix always last. ccSetDocTitle(name, dirty) with no name puts the plain page title back.
  * THE PATTERN IS THIS ONE FUNCTION (TITLE_MAX is the cut length). */
 (function () {
-  var TITLE_MAX = 48, base = document.title, SUFFIX = ' | CadCraft';
+  var TITLE_MAX = 48, base = document.title, SUFFIX = ' | ProjectAnakin';
   var head = base.slice(-SUFFIX.length) === SUFFIX ? base.slice(0, -SUFFIX.length) : base;
   window.ccSetDocTitle = function (name, dirty) {
     var n = String(name == null ? '' : name).trim();
