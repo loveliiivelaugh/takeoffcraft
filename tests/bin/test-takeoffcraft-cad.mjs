@@ -436,7 +436,7 @@ section('Untrusted input: truncated, flipped, wrong, huge');
   msg = ''; try { await open(new TextEncoder().encode('%PDF-1.7\n' + 'x'.repeat(200))); } catch (e) { msg = e.message; }
   ok(/not a DWG or an ASCII DXF/.test(msg), 'a PDF given as a drawing is refused', msg);
   msg = ''; try { await open(good, { limits: { dwgBytes: 1000 } }); } catch (e) { msg = e.message; }
-  ok(/MB, more than TakeoffCraft opens as a drawing/.test(msg), 'the size cap refuses a file over it, with the size', msg);
+  ok(/MB, more than Anakin Takeoff opens as a drawing/.test(msg), 'the size cap refuses a file over it, with the size', msg);
   msg = ''; try { await Set_.openCad(good, 'x.dwg', { hash: 'a'.repeat(64), readers: { dwg: async () => { throw new Error('boom'); }, dxf: readers.dxf } }); } catch (e) { msg = e.message; }
   ok(/could not be read as a drawing \(boom\)/.test(msg), 'a reader that throws becomes a message', msg);
   msg = ''; try { await Set_.openCad(good, 'x.dwg', { hash: 'a'.repeat(64), readers: { dwg: async () => ({ nope: 1 }), dxf: readers.dxf } }); } catch (e) { msg = e.message; }
