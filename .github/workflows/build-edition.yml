@@ -34,6 +34,15 @@ jobs:
         with:
           path: devshell/vendor
           key: vendor-${{ hashFiles('devshell/vendor.json') }}
+      - name: Hydrate bootstrap-icons 1.13.2 (MIT) into devshell/site
+        run: |
+          if [ ! -d devshell/site/assets/vendor/bootstrap-icons/current ]; then
+            mkdir -p /tmp/bi devshell/site/assets/vendor/bootstrap-icons/current
+            npm pack bootstrap-icons@1.13.2 --pack-destination /tmp/bi >/dev/null
+            tar -xzf /tmp/bi/bootstrap-icons-1.13.2.tgz -C /tmp/bi
+            cp /tmp/bi/package/font/bootstrap-icons.min.css devshell/site/assets/vendor/bootstrap-icons/current/
+            cp -r /tmp/bi/package/font/fonts devshell/site/assets/vendor/bootstrap-icons/current/
+          fi
       - name: Build static browser edition
         env:
           VER: ${{ inputs.release_version || '0.15.1' }}
